@@ -1,0 +1,41 @@
+{
+  "format_version": "1",
+  "translationsets": [
+    {
+      "name": "slix",
+      "type": "executable",
+      "language": "cxx_std_20",
+      "dependencies": [
+        "clice::clice",
+        "yaml-cpp",
+        "libcurl",
+        "crypto",
+        "fuse3",
+      ]
+    },
+    {
+      "name": "slix-ld",
+      "type": "executable",
+      "language": "cxx_std_20",
+    },
+  ],
+  "packages": [
+    {
+      "name": "clice",
+      "version": "1.3.6",
+      "github_repository": "SGSSGene/clice"
+    },
+    {
+      "name": "yaml-cpp",
+      "version": "0.8.0-git",
+      "github_repository": "jbeder/yaml-cpp",
+      "git_tag": "a83cd31548b19d50f3f983b069dceb4f4d50756d"
+    },
+    {
+      "name": "curl",
+      "version": "8.17.0",
+      "github_repository": "curl/curl",
+      "git_tag": "curl-8_17_0",
+    }
+  ]
+}

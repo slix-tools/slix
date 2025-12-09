@@ -214,7 +214,7 @@ void app() {
                     fmt::print("- {} (installed)\n", packageName);
                 } else {
                     auto nameOnly = packageName.substr(0, packageName.find('@'));
-                    bool isInstalled = stores.isAnyVersionInstalled(nameOnly);
+                    bool isInstalled = !cliSearchAll && stores.isAnyVersionInstalled(nameOnly);
                     if (isInstalled) {
                         fmt::print("- {} (older version installed)\n", packageName);
                     } else {
