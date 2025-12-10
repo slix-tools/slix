@@ -5,5 +5,5 @@ cmake_minimum_required (VERSION 3.31)
 project (slix LANGUAGES CXX)
 
 include(cmake/CPM.cmake)
-CPMAddPackage("gh:SGSSGene/cpmpack@1.0.3")
+CPMAddPackage("gh:SGSSGene/cpmpack@1.1.1")
 loadCPMPack("${CMAKE_CURRENT_SOURCE_DIR}/cpmpack.json")

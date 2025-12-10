@@ -341,7 +341,7 @@ public:
     }
 
     /**
-     * Expects a name: either "gcc13" or "storeName/gcc13"
+     * Expects a name: either "gcc13", "storeName/gcc13" or "gcc13@1.2.3#1234"
      *
      * returns a full qualified package "gcc13@1.2.3#1234" or empty string
      */
@@ -363,26 +363,41 @@ public:
             name = name.substr(pos+1);
         }
 
+        // Check if name is already fully qualified
+        auto hash = std::string{};
+        if (auto pos = name.rfind('#'); pos != std::string::npos) {
+            hash = name.substr(pos+1);
+            name = name.substr(0, pos);
+        }
+        auto version = std::string{};
+        if (auto pos = name.rfind('@'); pos != std::string::npos) {
+            version = name.substr(pos+1);
+            name = name.substr(0, pos);
+        }
         // check if any store could order it
         for (auto& store : stores) {
             if (!storeName.empty() && store.name != storeName) continue;
 
             auto index = store.loadPackageIndex();
-            if (auto iter = index.packages.find(name); iter != index.packages.end()) {
-                if (mustBeInstalled) {
-                    PackageIndex::Info const* info{};
-                    for (auto iter2 = iter->second.begin(); iter2 != iter->second.end(); ++iter2) {
-                        if (isInstalled(fmt::format("{}@{}#{}", name, iter2->version, iter2->hash))) {
-                            info = &*iter2;
-                        }
+            auto iter = index.packages.find(name);
+            if (iter == index.packages.end()) continue;
+
+            if (mustBeInstalled) {
+                PackageIndex::Info const* info{};
+                for (auto iter2 = iter->second.begin(); iter2 != iter->second.end(); ++iter2) {
+                    if (!hash.empty() && iter2->hash != hash) continue;
+                    if (!version.empty() && iter2->version != version) continue;
+
+                    if (isInstalled(fmt::format("{}@{}#{}", name, iter2->version, iter2->hash))) {
+                        info = &*iter2;
                     }
-                    if (info) {
-                        checkAndAddResult(store.name, name, info->version, info->hash);
-                    }
-                } else {
-                    auto const& info = iter->second.back();
-                    checkAndAddResult(store.name, name, info.version, info.hash);
                 }
+                if (info) {
+                    checkAndAddResult(store.name, name, info->version, info->hash);
+                }
+            } else {
+                auto const& info = iter->second.back();
+                checkAndAddResult(store.name, name, info.version, info.hash);
             }
         }
 
