@@ -7,3 +7,7 @@ project (slix LANGUAGES CXX)
 include(cmake/CPM.cmake)
 CPMAddPackage("gh:SGSSGene/cpmpack@1.1.1")
 loadCPMPack("${CMAKE_CURRENT_SOURCE_DIR}/cpmpack.json")
+
+target_link_options(slix-ld
+    PUBLIC "-static"
+)

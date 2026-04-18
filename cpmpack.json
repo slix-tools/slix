@@ -44,6 +44,12 @@
       "version": "8.19.0",
       "github_repository": "curl/curl",
       "git_tag": "curl-8_19_0",
+      "options": [
+        "BUILD_CURL_EXE OFF",
+        "BUILD_EXAMPLES OFF",
+        "BUILD_LIBCURL_DOCS OFF",
+        "BUILD_STATIC_LIBS ON"
+      ]
     },
     {
       "if": "SLIX_BUILD_TEST",
