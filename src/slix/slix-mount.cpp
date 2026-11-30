@@ -20,6 +20,15 @@
 
 namespace {
 void app();
+
+// Set by the signal handlers. A signal handler may only do async-signal-safe work,
+// so it sets this flag and a watcher thread performs the unmount.
+std::atomic<bool> stopRequested{false};
+static_assert(std::atomic<bool>::is_always_lock_free);
+void requestStop(int) {
+    stopRequested = true;
+}
+
 auto cli = clice::Argument{ .args   = "mount",
                             .desc   = "mounts a shell environment",
                             .cb     = app,
@@ -125,16 +134,7 @@ void app() {
         fuseFS.close();
         std::filesystem::remove(tempMount);
     } else {
-        static auto onExit = std::function<void(int)>{};
-
         auto fuseFS = MyFuse{std::move(layers), cliVerbose, *cliMountPoint, *cliMountOptions};
-        std::jthread thread;
-        onExit = [&](int) {
-            thread = std::jthread{[&]() {
-                std::this_thread::sleep_for(std::chrono::milliseconds{100});
-                fuseFS.close();
-            }};
-        };
 
         if (cliFork) {
             if (fork() != 0) {
@@ -144,9 +144,21 @@ void app() {
             std::signal(SIGHUP, [](int) {}); // ignore hangup signal
             std::signal(SIGINT, [](int) {});
         } else {
-            std::signal(SIGINT, [](int signal) { if (onExit) { onExit(signal); } });
+            std::signal(SIGINT, requestStop);
         }
-        std::signal(SIGUSR1, [](int signal) { if (onExit) { onExit(signal); } });
+        std::signal(SIGUSR1, requestStop); // raised by MyFuse when the last client disconnects
+
+        // Unmounts once a stop was requested, which makes fuseFS.loop() return.
+        // The watcher is created after fork(), so it runs in the process that serves the mount.
+        auto watcher = std::jthread{[&fuseFS](std::stop_token token) {
+            while (!token.stop_requested()) {
+                if (stopRequested) {
+                    fuseFS.close();
+                    return;
+                }
+                std::this_thread::sleep_for(std::chrono::milliseconds{100});
+            }
+        }};
 
         fuseFS.loop();
     }
