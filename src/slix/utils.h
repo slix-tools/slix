@@ -47,25 +47,25 @@ struct CurlDownload {
     }
 
 
+    // curl keeps a pointer to downloadCB, so the object must not be copied or moved
+    CurlDownload(CurlDownload const&) = delete;
+    CurlDownload(CurlDownload&&) = delete;
+
     CurlDownload(std::string src, std::filesystem::path dest, DownloadCB cb)
         : curl{curl_easy_init()}
         , file{fopen(dest.c_str(), "w")}
-        , downloadCB{cb}
+        , downloadCB{std::move(cb)}
     {
         if (!curl) throw std::runtime_error{"setup of libcurl failed"};
         if (!file) throw std::runtime_error{"file couldn't be opened"};
 
-        setOption(CURLOPT_XFERINFODATA, &cb);
+        // pass the member, which lives as long as this object (not the constructor parameter)
+        setOption(CURLOPT_XFERINFODATA, &downloadCB);
         setOption(CURLOPT_XFERINFOFUNCTION, download_progress_callback);
         setOption(CURLOPT_NOPROGRESS, 0);
         setOption(CURLOPT_URL, src.c_str());
         setOption(CURLOPT_WRITEDATA, file);
 
-    }
-    void perform() {
-        if (curl_easy_perform(curl) != CURLE_OK) {
-            throw std::runtime_error{"download could not be finished"};
-        }
     }
 
     ~CurlDownload() {
@@ -74,6 +74,12 @@ struct CurlDownload {
         fclose(file);
         setOption(CURLOPT_NOPROGRESS, 1);
         curl_easy_cleanup(curl);
+    }
+
+    void perform() {
+        if (curl_easy_perform(curl) != CURLE_OK) {
+            throw std::runtime_error{"download could not be finished"};
+        }
     }
 };
 
