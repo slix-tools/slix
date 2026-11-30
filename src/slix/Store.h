@@ -3,6 +3,7 @@
 #pragma once
 
 #include "error_fmt.h"
+#include "sha256.h"
 
 #include <filesystem>
 #include <fmt/format.h>
@@ -216,6 +217,19 @@ public:
                 throw error_fmt{"unknown source type {}", source.type};
             }
             unpackZstFile(dest);
+
+            // The hash in the package name is the sha256 of the unpacked .gar file.
+            // Verify it before the package is recorded as installed.
+            auto garPath = dest;
+            garPath.replace_extension();
+            if (!exists(garPath)) {
+                throw error_fmt{"unpacking of {} failed", pattern};
+            }
+            auto actualHash = fmt::format("{:02x}", fmt::join(sha256sum(garPath), ""));
+            if (actualHash != hash) {
+                std::filesystem::remove(garPath);
+                throw error_fmt{"hash mismatch for {}: expected {}, got {}", pattern, hash, actualHash};
+            }
 
             state.packages[name].insert(pattern);
         } else {

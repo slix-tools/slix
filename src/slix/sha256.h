@@ -2,7 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
 
+#include <algorithm>
+#include <cstdint>
 #include <filesystem>
+#include <fstream>
+#include <span>
+#include <stdexcept>
+#include <vector>
 #include <openssl/sha.h>
 #include <openssl/evp.h>
 
