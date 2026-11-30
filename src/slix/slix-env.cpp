@@ -37,33 +37,6 @@ auto cliMountOptions  = clice::Argument{ .parent = &cli,
                                          .value = std::vector<std::string>{},
 };
 
-auto escapeString(std::string const& s) {
-    auto str = std::string{};
-    for (auto c : s) {
-        if (c != '\'') {
-            str += c;
-        } else {
-            str += "\\'";
-        }
-    }
-    return str;
-}
-
-auto requiresEscape(std::string const& s) {
-    auto escape = std::array<bool, 128>{};
-    escape.fill(false);
-    for (auto c : "\' \t\n\r\"!#@") {
-        escape[c] = true;
-    }
-    for (auto c : s) {
-        if (escape[c]) return true;
-    }
-    return false;
-}
-auto quoteStringIfRequired(std::string const& s) {
-    if (!requiresEscape(s)) return s;
-    return fmt::format("'{}'", escapeString(s));
-}
 
 void app() {
     auto script   = *cli;
@@ -96,11 +69,12 @@ void app() {
             call[0] = std::filesystem::canonical(std::filesystem::path{call[0]}.parent_path() / ncall);
         }
     }
+    // the output is meant to be evaluated by a shell, so every word is quoted
     for (auto a : call) {
-        fmt::print("{} ", quoteStringIfRequired(a));
+        fmt::print("{} ", shellQuote(a));
     } fmt::print("\n");
-    fmt::print("while [ ! -e {} ]; do sleep 0.1; done\n", quoteStringIfRequired(mountPoint));
-    fmt::print("exec 3<> {}/slix-lock\n", quoteStringIfRequired(mountPoint));
+    fmt::print("while [ ! -e {} ]; do sleep 0.1; done\n", shellQuote(mountPoint));
+    fmt::print("exec 3<> {}\n", shellQuote(mountPoint + "/slix-lock"));
 
 
     auto PATH = getPATH();
@@ -110,7 +84,7 @@ void app() {
         PATH = mountPoint + "/usr/bin:" + PATH;
     }
 
-    fmt::print("export PATH={}\n", quoteStringIfRequired(PATH));
-    fmt::print("export SLIX_ENVIRONMENT={}\n", quoteStringIfRequired(std::filesystem::weakly_canonical(script).string()));
+    fmt::print("export PATH={}\n", shellQuote(PATH));
+    fmt::print("export SLIX_ENVIRONMENT={}\n", shellQuote(std::filesystem::weakly_canonical(script).string()));
 }
 }
