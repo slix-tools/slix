@@ -63,16 +63,18 @@ void app() {
         }
     }();
     auto call = mountAndWaitCall(clice::argv0, mountPoint, packages, false, *cliMountOptions);
-    while (std::filesystem::is_symlink(call[0]) and std::filesystem::path{call[0]}.filename() != "slix") {
-        auto ncall = std::filesystem::read_symlink(call[0]);
-        if (std::filesystem::path{ncall}.is_relative()) {
-            call[0] = std::filesystem::canonical(std::filesystem::path{call[0]}.parent_path() / ncall);
+    // empty if the mount is already running, then there is no mount command to print
+    if (!call.empty()) {
+        // resolve the symlink chain (relative or absolute targets) to the real binary;
+        // canonical() always terminates, unlike stepping through the links by hand
+        call[0] = std::filesystem::canonical(call[0]).string();
+
+        // the output is meant to be evaluated by a shell, so every word is quoted
+        for (auto a : call) {
+            fmt::print("{} ", shellQuote(a));
         }
+        fmt::print("\n");
     }
-    // the output is meant to be evaluated by a shell, so every word is quoted
-    for (auto a : call) {
-        fmt::print("{} ", shellQuote(a));
-    } fmt::print("\n");
     fmt::print("while [ ! -e {} ]; do sleep 0.1; done\n", shellQuote(mountPoint));
     fmt::print("exec 3<> {}\n", shellQuote(mountPoint + "/slix-lock"));
 
