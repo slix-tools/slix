@@ -5,6 +5,7 @@
 #include "PackageIndex.h"
 #include "GarFuse.h"
 #include "sha256.h"
+#include "utils.h"
 
 #include <clice/clice.h>
 #include <filesystem>
@@ -73,7 +74,7 @@ void remote_add(std::string const& url) {
     auto lurl = url.substr(0, iter);
 
     // Fetch index.db
-    std::system(fmt::format("scp {}/index.db index.db.new", url).c_str());
+    runCommandOrThrow({"scp", url + "/index.db", "index.db.new"});
 
     // Load Index
     auto index = PackageIndex{};
@@ -81,13 +82,14 @@ void remote_add(std::string const& url) {
     if (fileName.empty()) return;
 
     // Compress package and move to new location
-    std::system(fmt::format("zstd -f -q {0} -o {1}.zst", *cliPackage, fileName).c_str());
-    std::system(fmt::format("scp {0}.zst {1}/{0}.zst", fileName, url).c_str());
+    runCommandOrThrow({"zstd", "-f", "-q", cliPackage->string(), "-o", fileName + ".zst"});
+    runCommandOrThrow({"scp", fileName + ".zst", url + "/" + fileName + ".zst"});
 
     // Store index back to filesystem
     index.storeFile("index.db.new");
-    std::system(fmt::format("scp index.db.new {}/index.db.new", url).c_str());
-    std::system(fmt::format("ssh {0} -x 'mv {1}/index.db.new {1}/index.db'", lurl, lpath).c_str());
+    runCommandOrThrow({"scp", "index.db.new", url + "/index.db.new"});
+    // the remote command is interpreted by the remote shell, so the paths are quoted for it
+    runCommandOrThrow({"ssh", lurl, "-x", "mv " + shellQuote(lpath + "/index.db.new") + " " + shellQuote(lpath + "/index.db")});
     fmt::print("done");
 }
 
@@ -104,7 +106,7 @@ void local_add(std::filesystem::path indexPath) {
 
     // Move package to correct location
     std::filesystem::copy_file(*cliPackage, indexPath / fileName, std::filesystem::copy_options::overwrite_existing);
-    std::system(fmt::format("zstd -f -q --rm {0} -o {0:}.zst", indexPath / fileName).c_str());
+    runCommandOrThrow({"zstd", "-f", "-q", "--rm", (indexPath / fileName).string(), "-o", (indexPath / fileName).string() + ".zst"});
 
     // Store index back to filesystem
     index.storeFile(indexDB); // This should be done by writting a temporary and than calling atomic rename(.) !TODO

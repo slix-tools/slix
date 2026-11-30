@@ -4,6 +4,7 @@
 #include "slix-index.h"
 #include "PackageIndex.h"
 #include "GarFuse.h"
+#include "utils.h"
 
 #include <clice/clice.h>
 #include <filesystem>
@@ -36,16 +37,17 @@ void app() {
     auto lpath = std::string{};
     auto lurl = url;
     auto iter = url.find(':');
-    if (iter == std::string::npos) {
-        lpath="${HOME}/";
-    } else {
+    // remote directory as a word for the remote shell: without a path it is the remote $HOME
+    auto remoteDir = std::string{"\"$HOME\""};
+    if (iter != std::string::npos) {
         lpath = url.substr(iter+1);
         lurl = url.substr(0, iter);
+        remoteDir = shellQuote(lpath);
     }
 
-    std::system(fmt::format("scp {}/index.db {}/index.db.new", index_path, url).c_str());
-    std::system(fmt::format("rsync -r {}/ {} --exclude=index.db", index_path, url).c_str());
-    std::system(fmt::format("ssh {} -x 'mv {}/index.db.new {}/index.db'", lurl, lpath, lpath).c_str());
+    runCommandOrThrow({"scp", index_path.string() + "/index.db", url + "/index.db.new"});
+    runCommandOrThrow({"rsync", "-r", index_path.string() + "/", url, "--exclude=index.db"});
+    runCommandOrThrow({"ssh", lurl, "-x", "mv " + remoteDir + "/index.db.new " + remoteDir + "/index.db"});
     fmt::print("done pushing");
 }
 }

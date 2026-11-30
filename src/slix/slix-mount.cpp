@@ -120,7 +120,7 @@ void app() {
         }};
         for (auto const& dir_entry : std::filesystem::directory_iterator{tempMount}) {
             if (dir_entry.path() == tempMount + "/slix-lock") continue;
-            std::system(fmt::format("cp -ar \"{}\" \"{}\"", dir_entry.path(), *cliMountPoint).c_str());
+            runCommandOrThrow({"cp", "-ar", "--", dir_entry.path().string(), *cliMountPoint});
         }
         fuseFS.close();
         std::filesystem::remove(tempMount);
