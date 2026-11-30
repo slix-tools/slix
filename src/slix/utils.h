@@ -15,6 +15,7 @@
 #include <string>
 #include <string_view>
 #include <sys/ioctl.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #include <unordered_set>
 
@@ -207,12 +208,70 @@ inline auto searchPackagePath(std::vector<std::filesystem::path> const& slixPkgP
     throw std::runtime_error{"couldn't find path for " + name};
 }
 
+/**
+ * Runs a program without a shell.
+ *
+ * args[0] is looked up in PATH, every further element is passed as exactly one argument.
+ * Nothing is interpreted by a shell, so arguments can contain any characters.
+ *
+ * Returns the exit status (0 on success), or -1 if the program could not be started
+ * or was terminated by a signal.
+ */
+inline auto runCommand(std::vector<std::string> const& args) -> int {
+    if (args.empty()) return -1;
+
+    // prepare argv before fork, so the child only calls execvp
+    auto argv = std::vector<char*>{};
+    argv.reserve(args.size() + 1);
+    for (auto const& a : args) {
+        argv.push_back(const_cast<char*>(a.c_str()));
+    }
+    argv.push_back(nullptr);
+
+    auto pid = fork();
+    if (pid < 0) return -1;
+    if (pid == 0) {
+        execvp(argv[0], argv.data());
+        _exit(127); // only reached if execvp failed
+    }
+
+    int status{};
+    if (waitpid(pid, &status, 0) < 0) return -1;
+    if (!WIFEXITED(status)) return -1;
+    return WEXITSTATUS(status);
+}
+
+/**
+ * Like runCommand, but throws if the program did not finish with exit status 0.
+ */
+inline void runCommandOrThrow(std::vector<std::string> const& args) {
+    if (runCommand(args) != 0) {
+        throw std::runtime_error{"command failed: " + fmt::format("{}", fmt::join(args, " "))};
+    }
+}
+
+/**
+ * Quotes a string as a single POSIX shell word, for use in a command string that
+ * a shell will interpret (e.g. the remote command passed to ssh).
+ */
+inline auto shellQuote(std::string const& s) -> std::string {
+    auto out = std::string{"'"};
+    for (char c : s) {
+        if (c == '\'') {
+            out += "'\\''";
+        } else {
+            out += c;
+        }
+    }
+    out += "'";
+    return out;
+}
+
 inline void unpackZstFile(std::filesystem::path file) {
     // extract file
     auto dest = file;
     dest.replace_extension();
-    auto call = fmt::format("zstd -q -d --rm {} -o {}", file, dest);
-    std::system(call.c_str());
+    runCommandOrThrow({"zstd", "-q", "-d", "--rm", file.string(), "-o", dest.string()});
 }
 
 //!TODO curl is not cleanup properly on failure (how does anyone does this without RAII?)
@@ -327,8 +386,7 @@ inline auto mountAndWait(std::filesystem::path argv0, std::filesystem::path moun
         if (verbose) {
             fmt::print("call mount: `{}`\n", callStr);
         }
-        auto ret = std::system(callStr.c_str());
-        if (WIFSIGNALED(ret) || (WIFEXITED(ret) && WEXITSTATUS(ret) != 0)) {
+        if (runCommand(call) != 0) {
             throw error_fmt{"error running {}", callStr};
         }
     }
