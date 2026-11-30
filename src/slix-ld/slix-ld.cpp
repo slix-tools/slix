@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2023 S. G. Gottlieb <info.simon@gottliebtfreitag.de>
 // SPDX-License-Identifier: AGPL-3.0-only
 
+#include <cerrno>
+#include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <iostream>
 #include <span>
@@ -23,12 +26,6 @@ int main(int argc, char** argv) {
     // must be located at 'usr/bin/slix-ld'
     if (selfExe.lexically_relative(slixRoot) != "usr/bin/slix-ld") {
         std::cerr << "slix-ld is not in a valid path\n";
-        exit(127);
-    }
-
-    // must be an absolute path
-    if (slixRoot.empty()) {
-        std::cerr << "could not determine location of root\n";
         exit(127);
     }
 
@@ -87,6 +84,8 @@ int main(int argc, char** argv) {
     }
 
     if (!is_symlink(inputPath)) {
+        // direct call: `slix-ld --root` prints the root. A symlinked program receives
+        // `--root` as its own argument, so this is only checked for direct calls.
         if (argc == 2 and (argv[1] == std::string{"--root"})) {
             std::cout << slixRoot.string() << "\n";
             exit(0);
@@ -156,5 +155,8 @@ int main(int argc, char** argv) {
         std::cout << "\n";
         return 0;
     }
-    return execv(argv2[0], (char**)argv2.data());
+    execv(argv2[0], (char**)argv2.data());
+    // only reached if execv failed
+    std::cerr << "slix-ld: could not execute " << argv2[0] << ": " << std::strerror(errno) << "\n";
+    return 127;
 }
