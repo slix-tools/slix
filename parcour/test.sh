@@ -4,11 +4,11 @@
 
 set -Eeuo pipefail
 export SLIX_LD_DRYRUN=1
-if [ ! -e ../build/bin/slix-ld ]; then
+if [ ! -e ../build/slix-ld ]; then
     echo "please build slix-ld first"
     exit 1
 fi
-cp ../build/bin/slix-ld usr/bin
+cp ../build/slix-ld usr/bin
 SLIX_ROOT="$(usr/bin/slix-ld --root)"
 
 mkdir -p tmp
