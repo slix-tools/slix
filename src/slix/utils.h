@@ -65,7 +65,8 @@ struct CurlDownload {
         setOption(CURLOPT_NOPROGRESS, 0);
         setOption(CURLOPT_URL, src.c_str());
         setOption(CURLOPT_WRITEDATA, file);
-
+        // treat HTTP errors (status >= 400) as failures instead of saving the error page
+        setOption(CURLOPT_FAILONERROR, 1L);
     }
 
     ~CurlDownload() {
@@ -77,8 +78,9 @@ struct CurlDownload {
     }
 
     void perform() {
-        if (curl_easy_perform(curl) != CURLE_OK) {
-            throw std::runtime_error{"download could not be finished"};
+        auto res = curl_easy_perform(curl);
+        if (res != CURLE_OK) {
+            throw std::runtime_error{"download could not be finished: " + std::string{curl_easy_strerror(res)}};
         }
     }
 };
@@ -287,8 +289,15 @@ inline void downloadFile(std::string action, std::string postfix, std::string ur
         if (dltotal == 0) bar.setProgress(0);
         else bar.setProgress(dlnow * 100 / dltotal);
     }};
-    auto curl = CurlDownload{url, dest, cb};
-    curl.perform();
+    try {
+        auto curl = CurlDownload{url, dest, cb};
+        curl.perform();
+    } catch (...) {
+        // never leave a partial or error download behind, it would look like a valid package file
+        std::error_code ec;
+        std::filesystem::remove(dest, ec);
+        throw;
+    }
 }
 
 //!TODO requires much better url encoding
