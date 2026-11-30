@@ -5,11 +5,15 @@
 
 #include "fsx/Reader.h"
 
+#include <algorithm>
+#include <cerrno>
 #include <filesystem>
 #include <fmt/format.h>
 #include <fmt/std.h>
 #include <fuse3/fuse.h>
 #include <ranges>
+#include <stdexcept>
+#include <string>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -32,6 +36,14 @@ struct GarFuse {
 
     bool verbose;
 
+    /// largest meta file accepted from an archive
+    static constexpr uint64_t maxMetaSize = 1 << 20;
+
+    /// removes a trailing line break, if there is one
+    static void stripLineBreak(std::string& s) {
+        if (!s.empty() && s.back() == '\n') s.pop_back();
+    }
+
     GarFuse(std::filesystem::path pathToPackage, bool _verbose)
         : reader{pathToPackage}
         , verbose{_verbose}
@@ -43,8 +55,10 @@ struct GarFuse {
         auto rootfs = std::string{"rootfs"};
         for (auto entry = reader.readNext(); entry; entry = reader.readNext()) {
             auto readEntry = [&]() {
-                // extracting the default command
                 auto const& [h, name, offset] = *entry;
+                if (h.size > maxMetaSize) {
+                    throw std::runtime_error{"invalid gar file: meta entry '" + entry->name + "' is too large"};
+                }
                 auto buffer = std::string{};
                 buffer.resize(h.size);
                 auto ct = reader.readContent(buffer.data(), buffer.size(), offset);
@@ -78,17 +92,17 @@ struct GarFuse {
             } else if (entry->name == "meta/name.txt") {
                 // extract name
                 name = readEntry();
-                name.pop_back(); // remove last line break
+                stripLineBreak(name);
                 continue;
             } else if (entry->name == "meta/version.txt") {
                 // extract version
                 version = readEntry();
-                version.pop_back(); // remove last line break
+                stripLineBreak(version);
                 continue;
             } else if (entry->name == "meta/description.txt") {
                 // extract description
                 description = readEntry();
-                description.pop_back(); // remove last line break
+                stripLineBreak(description);
                 continue;
             } else if (entry->name == "meta") {
                 continue;
@@ -97,6 +111,13 @@ struct GarFuse {
                 continue;
             }
 
+            // only entries below rootfs/ can be mounted, everything else is ignored
+            if (entry->name != rootfs && !entry->name.starts_with(rootfs + "/")) {
+                if (verbose) {
+                    fmt::print("ignoring entry outside of rootfs: {}\n", entry->name);
+                }
+                continue;
+            }
             auto name = entry->name.substr(rootfs.size());
             if (name.empty()) name = "/";
             entries.try_emplace(std::move(name), std::move(*entry));
@@ -117,15 +138,16 @@ struct GarFuse {
         if (!entry) return -ENOENT;
         auto const& [h, name, offset] = *entry;
 
-        stbuf->st_nlink = 0;
-        stbuf->st_mode  = [&]() {
-            switch(h.type) {
+        auto type = [&]() -> mode_t {
+            switch (h.type) {
             case 0: return S_IFREG;
             case 1: return S_IFDIR;
             case 2: return S_IFLNK;
+            default: return -EIO; // unknown entry type; must not throw through the FUSE callback
             }
-            throw std::runtime_error{"unknown type"};
-        }() | h.perms;
+        }();
+        stbuf->st_nlink = 0;
+        stbuf->st_mode  = type | h.perms;
         stbuf->st_uid  = h.uid;
         stbuf->st_gid  = h.gid;
         stbuf->st_size = h.size;
@@ -139,9 +161,10 @@ struct GarFuse {
         auto const& [h, name, offset] = *entry;
         if (h.type != 2) return -ENOENT;
 
-        size = std::min(entry->header.size, size-1);
-        auto ct = reader.readContent(targetBuf, size, offset);
-        targetBuf[size] = '\0';
+        if (size == 0) return -EINVAL;
+        auto len = std::min<uint64_t>(entry->header.size, size - 1);
+        auto ct = reader.readContent(targetBuf, len, offset);
+        targetBuf[ct] = '\0';
         //std::cout << "read link: " << targetBuf << " " << entry->file_offset << " " << entry->header.size << " " << ct << "\n";
         return 0;
     }
