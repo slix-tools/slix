@@ -106,8 +106,14 @@ struct MyFuse {
 
         };
         fusePtr = fuse_new(&args, &foperations, sizeof(foperations), this);
+        if (!fusePtr) {
+            throw std::runtime_error{"failed creating fuse session"};
+        }
         int r = fuse_mount(fusePtr, mountPoint.c_str());
         if (r != 0) {
+            // the destructor does not run when the constructor throws, so release the session here
+            fuse_destroy(fusePtr);
+            fusePtr = nullptr;
             throw std::runtime_error{"failed mounting"};
         }
         //fuse_opt_free_args(&args);
