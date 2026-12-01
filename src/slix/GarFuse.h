@@ -69,8 +69,8 @@ struct GarFuse {
                 // special list with dependencies
                 auto buffer = readEntry();
                 for (auto part : std::views::split(buffer, '\n')) {
-                    auto v = std::string_view{&*part.begin(), part.size()};
-                    auto s = std::string(v);
+                    // built from the iterator pair: an empty part has no element to dereference
+                    auto s = std::string(part.begin(), part.end());
                     if (s.empty()) continue;
                     dependencies.push_back(s);
                 }
@@ -79,7 +79,8 @@ struct GarFuse {
                 // extracting the default command
                 auto buffer = readEntry();
                 for (auto part : std::views::split(buffer, ' ')) {
-                    auto v = std::string_view{&*part.begin(), part.size()};
+                    // built from the iterator pair: an empty part has no element to dereference
+                    auto v = std::string(part.begin(), part.end());
                     auto s = std::string{};
                     s.reserve(v.size());
                     for (auto c : v) {
