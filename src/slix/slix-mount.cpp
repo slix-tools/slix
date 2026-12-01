@@ -77,7 +77,12 @@ void app() {
 
     auto stores = Stores{storePath};
     for (auto requested_name : *cliPackages) {
-        auto [store, name] = stores.findNewestPackageByName(requested_name, /*installed = */ true);
+        auto name = std::string{};
+        if (requested_name.ends_with(".gar")) {
+            name = requested_name; // a .gar given by path is not in any store
+        } else {
+            name = std::get<1>(stores.findNewestPackageByName(requested_name, /*installed = */ true));
+        }
         if (name.empty()) {
             throw error_fmt{"package {} not found", requested_name};
         }

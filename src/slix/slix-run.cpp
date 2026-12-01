@@ -94,6 +94,12 @@ void app() {
         if (cliCommand->size()) return *cliCommand;
         auto fullNames = std::vector<std::string>{};
         for (auto requested_name : requestedPackages) {
+            // a .gar given by path is not in any store, so its own path is its package path
+            if (requested_name.ends_with(".gar")) {
+                installedPackagePaths.try_emplace(requested_name, requested_name);
+                fullNames.push_back(requested_name);
+                continue;
+            }
             auto [store, name] = stores.findNewestPackageByName(requested_name, /*installed = */ true);
             if (name.empty()) {
                 throw error_fmt{"package {} not found", requested_name};
