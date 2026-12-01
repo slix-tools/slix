@@ -180,18 +180,16 @@ void app() {
             } else {
                 auto names = stores.findExactName(i, /*.onlyNewest=*/false);
                 size_t count{};
-                if (!names.empty()) {
-                    for (auto n : names) {
-                        if (explicitInstalledPackages.contains(n)) {
-                            count += 1;
-                            stores.remove(n, "");
-                        }
+                for (auto n : names) {
+                    if (explicitInstalledPackages.contains(n)) {
+                        count += 1;
+                        stores.remove(n, "");
                     }
-                    if (count > 0) {
-                        fmt::print("removed {} ({} package{})\n", i, count, (count==1)?"":"s");
-                    } else {
-                        fmt::print("package {} is not installed\n", i);
-                    }
+                }
+                if (count > 0) {
+                    fmt::print("removed {} ({} package{})\n", i, count, (count==1)?"":"s");
+                } else {
+                    fmt::print("package {} is not installed\n", i);
                 }
             }
         }
