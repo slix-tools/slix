@@ -358,7 +358,11 @@ inline auto mountAndWaitCall(std::filesystem::path argv0, std::filesystem::path 
             fmt::print("argv0: {}\n", argv0);
             fmt::print("self-exe: {}\n", std::filesystem::canonical("/proc/self/exe"));
         }
-        auto binary = std::filesystem::canonical("/proc/self/exe").parent_path().parent_path() / "bin" / argv0.filename();
+        // In a slix environment /proc/self/exe is the dynamic loader in <prefix>/lib, so the slix binary
+        // is found as <prefix>/bin/<name>. Outside that layout (e.g. the build tree) run the current executable.
+        auto self   = std::filesystem::canonical("/proc/self/exe");
+        auto binary = self.parent_path().parent_path() / "bin" / argv0.filename();
+        if (!std::filesystem::exists(binary)) binary = self;
         call.push_back(binary.string());
 
         if (verbose) {
