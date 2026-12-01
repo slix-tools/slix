@@ -127,9 +127,15 @@ void app() {
         auto thread = std::jthread{[&]() {
             fuseFS.loop();
         }};
-        for (auto const& dir_entry : std::filesystem::directory_iterator{tempMount}) {
-            if (dir_entry.path() == tempMount + "/slix-lock") continue;
-            runCommandOrThrow({"cp", "-ar", "--", dir_entry.path().string(), *cliMountPoint});
+        try {
+            for (auto const& dir_entry : std::filesystem::directory_iterator{tempMount}) {
+                if (dir_entry.path() == tempMount + "/slix-lock") continue;
+                runCommandOrThrow({"cp", "-ar", "--", dir_entry.path().string(), *cliMountPoint});
+            }
+        } catch (...) {
+            // stop the loop first, otherwise the thread destructor waits for it forever
+            fuseFS.close();
+            throw;
         }
         fuseFS.close();
         std::filesystem::remove(tempMount);
