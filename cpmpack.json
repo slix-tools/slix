@@ -43,7 +43,7 @@
       "name": "curl",
       "version": "curl-8_23_0",
       "github_repository": "curl/curl",
-      "git_tag": "curl-8_19_0",
+      "git_tag": "{VERSION}",
       "options": [
         "BUILD_CURL_EXE OFF",
         "BUILD_EXAMPLES OFF",
