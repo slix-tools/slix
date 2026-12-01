@@ -25,6 +25,22 @@
       "name": "slix-ld",
       "type": "executable",
       "language": "cxx_std_20"
+    },
+    {
+      "if": "SLIX_BUILD_TEST",
+      "name": "slix-test",
+      "type": "executable",
+      "language": "cxx_std_20",
+      "test": true,
+      "dependencies": [
+        "clice::clice",
+        "indicators::indicators",
+        "yaml-cpp::yaml-cpp",
+        "libcurl",
+        "crypto",
+        "fuse3",
+        "Catch2::Catch2WithMain"
+      ]
     }
   ],
   "packages": [
