@@ -108,7 +108,7 @@ void local_add(std::filesystem::path indexPath) {
     runCommandOrThrow({"zstd", "-f", "-q", "--rm", (indexPath / fileName).string(), "-o", (indexPath / fileName).string() + ".zst"});
 
     // Store index back to filesystem
-    index.storeFile(indexDB); // This should be done by writting a temporary and than calling atomic rename(.) !TODO
+    index.storeFile(indexDB);
 }
 
 void app() {

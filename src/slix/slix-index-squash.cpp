@@ -60,6 +60,6 @@ void app() {
     }
 
     // Store index back to filesystem
-    index.storeFile(*cli / "index.db"); // This should be done by writting a temporary and than calling atomic rename(.) !TODO
+    index.storeFile(*cli / "index.db");
 }
 }

@@ -35,7 +35,6 @@ struct StoreConfig {
 
 
     /** \brief Save this store config into a file.
-     *!TODO must be changed to an atomic write
      */
     void save(std::filesystem::path _path) {
         std::filesystem::create_directories(_path.parent_path());
@@ -95,7 +94,6 @@ struct StoreState {
     }
 
     /** \brief Save this store config into a file.
-     *!TODO must be changed to an atomic write
      */
     void save(std::filesystem::path _path) {
         std::filesystem::create_directories(_path.parent_path());

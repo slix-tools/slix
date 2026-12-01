@@ -271,7 +271,6 @@ inline void unpackZstFile(std::filesystem::path file) {
     runCommandOrThrow({"zstd", "-q", "-d", "--rm", file.string(), "-o", dest.string()});
 }
 
-//!TODO curl is not cleanup properly on failure (how does anyone does this without RAII?)
 inline void downloadFile(std::string action, std::string postfix, std::string url, std::filesystem::path dest, bool verbose) {
     auto bar = Bar{action, postfix};
     auto cb = CurlDownload::DownloadCB{[&](curl_off_t dltotal, curl_off_t dlnow, curl_off_t ultotal, curl_off_t ulnow) {
