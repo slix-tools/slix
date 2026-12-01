@@ -175,14 +175,17 @@ struct MyFuse {
     fwd_callback(release_callback)
     int readdir_callback(char const* path, void* buf, fuse_fill_dir_t filler) {
         auto satisfiedFiles = std::unordered_set<std::string>{};
+        auto result = -ENOENT; // only a layer that has the directory makes it exist
         for (auto& fs : nodes) {
-            fs.readdir_callback(path, buf, filler, satisfiedFiles);
+            if (fs.readdir_callback(path, buf, filler, satisfiedFiles) == 0) result = 0;
         }
+        // the root always exists, it holds the slix-lock file
+        if (path == std::string_view{"/"}) result = 0;
 //        std::cout << "reporting files:\n";
 //        for (auto s : satisfiedFiles) {
 //            std::cout << "  " << s << "\n";
 //        }
-        return 0;
+        return result;
     }
     fwd_callback(lock_callback)
     fwd_callback(utimens_callback)
