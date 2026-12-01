@@ -205,32 +205,6 @@ inline auto getEnvironmentFile() -> std::filesystem::path {
     return "";
 }
 
-/** returns a list of installed packages - including the trailing .gar
- */
-inline auto installedPackages(std::vector<std::filesystem::path> const& slixPkgPaths) -> std::unordered_set<std::string> {
-    auto results = std::unordered_set<std::string>{};
-    for (auto p : slixPkgPaths) {
-        for (auto pkg : std::filesystem::directory_iterator{p}) {
-            results.insert(pkg.path().filename().string());
-        }
-    }
-    return results;
-}
-
-/** searches through paths for a package with exact name
- */
-inline auto searchPackagePath(std::vector<std::filesystem::path> const& slixPkgPaths, std::string const& name) -> std::filesystem::path {
-    for (auto p : slixPkgPaths) {
-        for (auto pkg : std::filesystem::directory_iterator{p}) {
-            auto filename = pkg.path().filename();
-            if (filename == name) {
-                return pkg.path();
-            }
-        }
-    }
-    throw std::runtime_error{"couldn't find path for " + name};
-}
-
 /**
  * Runs a program without a shell.
  *
@@ -338,12 +312,6 @@ inline auto encodeURL(std::string const& input) -> std::string {
     return output;
 }
 
-
-inline auto is_link_to_directory(std::filesystem::path p) {
-    if (is_directory(p)) return true;
-    if (is_symlink(p)) return is_link_to_directory(read_symlink(p));
-    return false;
-}
 
 inline void execute(std::vector<std::string> const& _argv, std::map<std::string, std::string> _envp, bool verbose, bool keepEnv) {
     // set argv variables
