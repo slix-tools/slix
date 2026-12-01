@@ -73,6 +73,10 @@ struct Writer {
         addInfo(newNameAsStr);
         if (type == 0) { // is file
             auto ifs = std::ifstream{path, std::ios::binary};
+            if (!ifs) {
+                // an unopened stream never reaches eof, so the copy loop below would not end
+                throw std::runtime_error{"could not open " + path.string()};
+            }
             auto buffer = std::vector<char>(65536);
             while (!ifs.eof()) {
                 ifs.read(buffer.data(), buffer.size());

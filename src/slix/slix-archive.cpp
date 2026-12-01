@@ -32,7 +32,7 @@ auto cliOutput = clice::Argument{ .parent = &cli,
 void addFolder(std::filesystem::path const& _path, std::filesystem::path const& _rootPath, fsx::Writer& writer) {
     auto files = std::map<std::string, std::string>{};
     auto folders = std::set<std::string>{};
-    for (auto const& dir_entry : std::filesystem::directory_iterator{_path, std::filesystem::directory_options::skip_permission_denied}) {
+    for (auto const& dir_entry : std::filesystem::directory_iterator{_path}) {
         auto name = dir_entry.path().filename().string();
         if (name == "." || name == "..") continue;
         files[(_path / name).string()] = (_path / name).lexically_proximate(_rootPath).string();
