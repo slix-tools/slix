@@ -57,24 +57,31 @@ struct CurlDownload {
         , file{fopen(dest.c_str(), "w")}
         , downloadCB{std::move(cb)}
     {
-        if (!curl) throw std::runtime_error{"setup of libcurl failed"};
-        if (!file) throw std::runtime_error{"file couldn't be opened"};
+        try {
+            if (!curl) throw std::runtime_error{"setup of libcurl failed"};
+            if (!file) throw std::runtime_error{"file couldn't be opened"};
 
-        // pass the member, which lives as long as this object (not the constructor parameter)
-        setOption(CURLOPT_XFERINFODATA, &downloadCB);
-        setOption(CURLOPT_XFERINFOFUNCTION, download_progress_callback);
-        setOption(CURLOPT_NOPROGRESS, 0);
-        setOption(CURLOPT_URL, src.c_str());
-        setOption(CURLOPT_WRITEDATA, file);
-        // treat HTTP errors (status >= 400) as failures instead of saving the error page
-        setOption(CURLOPT_FAILONERROR, 1L);
-        // give up on a connection that does not come up, and on a transfer that stalls
-        setOption(CURLOPT_CONNECTTIMEOUT, 30L);
-        setOption(CURLOPT_LOW_SPEED_LIMIT, 1L);
-        setOption(CURLOPT_LOW_SPEED_TIME, 60L);
-        // follow redirects, but only to https, so a redirect cannot downgrade the download to plain http
-        setOption(CURLOPT_FOLLOWLOCATION, 1L);
-        setOption(CURLOPT_REDIR_PROTOCOLS_STR, "https");
+            // pass the member, which lives as long as this object (not the constructor parameter)
+            setOption(CURLOPT_XFERINFODATA, &downloadCB);
+            setOption(CURLOPT_XFERINFOFUNCTION, download_progress_callback);
+            setOption(CURLOPT_NOPROGRESS, 0);
+            setOption(CURLOPT_URL, src.c_str());
+            setOption(CURLOPT_WRITEDATA, file);
+            // treat HTTP errors (status >= 400) as failures instead of saving the error page
+            setOption(CURLOPT_FAILONERROR, 1L);
+            // give up on a connection that does not come up, and on a transfer that stalls
+            setOption(CURLOPT_CONNECTTIMEOUT, 30L);
+            setOption(CURLOPT_LOW_SPEED_LIMIT, 1L);
+            setOption(CURLOPT_LOW_SPEED_TIME, 60L);
+            // follow redirects, but only to https, so a redirect cannot downgrade the download to plain http
+            setOption(CURLOPT_FOLLOWLOCATION, 1L);
+            setOption(CURLOPT_REDIR_PROTOCOLS_STR, "https");
+        } catch (...) {
+            // the destructor does not run when the constructor throws, so release what was acquired
+            if (file) fclose(file);
+            if (curl) curl_easy_cleanup(curl);
+            throw;
+        }
     }
 
     ~CurlDownload() {
