@@ -188,7 +188,10 @@ struct GarFuse {
 
 //        std::cout << "reading: " << size << "bytes from " << offset_ << " " << offset << "\n";
 
-        auto ct = reader.readContent(buf, size, offset + offset_);
+        // never read past the end of this entry, the archive continues with the next one
+        if (offset_ < 0 || static_cast<uint64_t>(offset_) >= h.size) return 0;
+        auto len = std::min<uint64_t>(size, h.size - offset_);
+        auto ct = reader.readContent(buf, len, offset + offset_);
         return ct;
     }
     int readdir_callback(char const* path, void* buf, fuse_fill_dir_t filler, std::unordered_set<std::string>& satisfiedFiles) {
