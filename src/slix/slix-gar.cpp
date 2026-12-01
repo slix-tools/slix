@@ -4,16 +4,13 @@
 #include "error_fmt.h"
 #include "slix.h"
 
-#include "fsx/Writer.h"
 #include "fsx/Reader.h"
-
-#include <set>
 
 namespace {
 void app();
 
 auto cli = clice::Argument{ .args   = "gar",
-                            .desc   = "analyze gar files",
+                            .desc   = "list the entries of a gar file",
                             .cb     = app,
 };
 
