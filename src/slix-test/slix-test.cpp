@@ -141,3 +141,16 @@ TEST_CASE("GarFuse reads meta data and never reads past an entry") {
     CHECK(gar.read_callback("/a", buf, sizeof(buf), 2, nullptr) == 2);
     CHECK(gar.read_callback("/a", buf, sizeof(buf), 10, nullptr) == 0);
 }
+
+TEST_CASE("unpackZstFile replaces a leftover .gar from an interrupted install") {
+    auto dir = TempDir{"unpack"};
+    auto gar = dir.path / "pkg.gar";
+    auto zst = dir.path / "pkg.gar.zst";
+    writeFile(gar, "new content\n");
+    runCommandOrThrow({"zstd", "-q", gar.string(), "-o", zst.string()});
+    writeFile(gar, "partial"); // what an interrupted unpack leaves behind
+
+    unpackZstFile(zst);
+    CHECK(readFile(gar) == "new content\n");
+    CHECK(!std::filesystem::exists(zst));
+}

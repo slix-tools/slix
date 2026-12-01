@@ -268,7 +268,8 @@ inline void unpackZstFile(std::filesystem::path file) {
     // extract file
     auto dest = file;
     dest.replace_extension();
-    runCommandOrThrow({"zstd", "-q", "-d", "--rm", file.string(), "-o", dest.string()});
+    // -f: a .gar left over from an interrupted install is not recorded as installed, so it is replaced
+    runCommandOrThrow({"zstd", "-q", "-d", "-f", "--rm", file.string(), "-o", dest.string()});
 }
 
 inline void downloadFile(std::string action, std::string postfix, std::string url, std::filesystem::path dest, bool verbose) {
