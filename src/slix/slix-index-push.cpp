@@ -48,6 +48,6 @@ void app() {
     runCommandOrThrow({"scp", index_path.string() + "/index.db", url + "/index.db.new"});
     runCommandOrThrow({"rsync", "-r", index_path.string() + "/", url, "--exclude=index.db"});
     runCommandOrThrow({"ssh", lurl, "-x", "mv " + remoteDir + "/index.db.new " + remoteDir + "/index.db"});
-    fmt::print("done pushing");
+    fmt::print("done pushing\n");
 }
 }

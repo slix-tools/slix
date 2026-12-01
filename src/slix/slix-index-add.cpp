@@ -90,7 +90,7 @@ void remote_add(std::string const& url) {
     runCommandOrThrow({"scp", "index.db.new", url + "/index.db.new"});
     // the remote command is interpreted by the remote shell, so the paths are quoted for it
     runCommandOrThrow({"ssh", lurl, "-x", "mv " + shellQuote(lpath + "/index.db.new") + " " + shellQuote(lpath + "/index.db")});
-    fmt::print("done");
+    fmt::print("done\n");
 }
 
 void local_add(std::filesystem::path indexPath) {
