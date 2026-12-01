@@ -18,6 +18,7 @@
 #include <cstdlib>
 
 #include <filesystem>
+#include <set>
 #include <fstream>
 #include <sstream>
 #include <string>
@@ -207,6 +208,42 @@ TEST_CASE("GarFuse reads meta data and never reads past an entry") {
     CHECK(std::string(buf, 4) == "AAAA");
     CHECK(gar.read_callback("/a", buf, sizeof(buf), 2, nullptr) == 2);
     CHECK(gar.read_callback("/a", buf, sizeof(buf), 10, nullptr) == 0);
+}
+
+TEST_CASE("GarFuse lists the direct children of a directory, also one-character names") {
+    auto dir  = TempDir{"garfuse-readdir"};
+    auto root = dir.path / "pkg";
+    std::filesystem::create_directories(root / "meta");
+    std::filesystem::create_directories(root / "rootfs/d");
+    std::filesystem::create_directories(root / "rootfs/usr/bin");
+    writeFile(root / "meta/name.txt", "p\n");
+    writeFile(root / "meta/version.txt", "1\n");
+    writeFile(root / "rootfs/x", "x");
+    writeFile(root / "rootfs/ab", "ab");
+    writeFile(root / "rootfs/d/e", "e");
+    writeFile(root / "rootfs/usr/y", "y");
+    writeFile(root / "rootfs/usr/bin/z", "z");
+
+    writeArchive(root, {"meta", "meta/name.txt", "meta/version.txt",
+                        "rootfs", "rootfs/x", "rootfs/ab", "rootfs/d", "rootfs/d/e",
+                        "rootfs/usr", "rootfs/usr/y", "rootfs/usr/bin", "rootfs/usr/bin/z"}, dir.path / "p.gar");
+    auto gar = GarFuse{dir.path / "p.gar", false};
+
+    auto list = [&](char const* path) {
+        static std::set<std::string> names;
+        names.clear();
+        auto satisfied = std::unordered_set<std::string>{};
+        auto filler = [](void*, char const* name, struct stat const*, off_t, fuse_fill_dir_flags) -> int {
+            names.insert(name);
+            return 0;
+        };
+        CHECK(gar.readdir_callback(path, nullptr, filler, satisfied) == 0);
+        return names;
+    };
+    CHECK(list("/")        == std::set<std::string>{"ab", "d", "usr", "x"});
+    CHECK(list("/d")       == std::set<std::string>{"e"});
+    CHECK(list("/usr")     == std::set<std::string>{"bin", "y"});
+    CHECK(list("/usr/bin") == std::set<std::string>{"z"});
 }
 
 TEST_CASE("unpackZstFile replaces a leftover .gar from an interrupted install") {

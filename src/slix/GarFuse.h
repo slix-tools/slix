@@ -204,10 +204,12 @@ struct GarFuse {
         auto fpath = std::string_view{path};
 
         std::string_view fpath2 = fpath;
+        // index where a child's name starts: after "<fpath>/", or right after the root's "/"
+        auto const childStart = (fpath.size() > 1) ? fpath.size() + 1 : fpath.size();
         for (auto const& s : entries) {
-            if (s.first.starts_with(fpath) && s.first.size() > fpath.size() + 1) {
+            if (s.first.starts_with(fpath) && s.first.size() > childStart) {
                 if (s.first[fpath.size()] != '/' and fpath.size() > 1) continue;
-                auto pos = s.first.find('/', fpath.size()+1);
+                auto pos = s.first.find('/', childStart);
 //                std::cout << " - skip: " << s.first << " found at " << s.first.substr(s.first.find('/', fpath.size()+1)) << "\n";
                 if (pos != std::string_view::npos) continue;
                 auto child_name = std::filesystem::path{s.first}.lexically_proximate(fpath).string();
