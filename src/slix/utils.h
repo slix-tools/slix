@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
 #include "GarFuse.h"
+#include "atomic_write.h"
 #include "PackageIndex.h"
 
 #include <cstdlib>
@@ -500,8 +501,9 @@ inline auto readSlixEnvFile(std::filesystem::path const& script) -> EnvFile {
  * Saves a slix environment
  */
 inline void saveSlixEnvFile(EnvFile const& env, std::filesystem::path const& script) {
-    auto ofs = std::ofstream{script};
+    auto content = std::string{};
     for (auto const& l : env.allLines) {
-        fmt::print(ofs, "{}\n", l);
+        content += l + "\n";
     }
+    writeFileAtomic(script, content);
 }

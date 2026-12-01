@@ -3,6 +3,7 @@
 #pragma once
 
 #include "Store.h"
+#include "atomic_write.h"
 
 inline void storeInit() {
     auto storePath = getSlixConfigPath() / "stores";
@@ -70,10 +71,9 @@ struct Stores {
             yaml["packages"][key] = node;
         }
 
-        auto ofs = std::ofstream{_path, std::ios::binary};
         auto emitter = YAML::Emitter{};
         emitter << yaml;
-        fmt::print(ofs, "{}", emitter.c_str());
+        writeFileAtomic(_path, emitter.c_str());
     }
 
 

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "error_fmt.h"
+#include "atomic_write.h"
 #include "sha256.h"
 
 #include <filesystem>
@@ -45,10 +46,9 @@ struct StoreConfig {
         yaml["source"]["type"] = source.type;
         yaml["source"]["url"]  = source.url.string();
 
-        auto ofs = std::ofstream{_path, std::ios::binary};
         auto emitter = YAML::Emitter{};
         emitter << yaml;
-        fmt::print(ofs, "{}", emitter.c_str());
+        writeFileAtomic(_path, emitter.c_str());
     }
 
 
@@ -108,10 +108,9 @@ struct StoreState {
             }
         }
 
-        auto ofs = std::ofstream{_path, std::ios::binary};
         auto emitter = YAML::Emitter{};
         emitter << yaml;
-        fmt::print(ofs, "{}", emitter.c_str());
+        writeFileAtomic(_path, emitter.c_str());
     }
 
 
@@ -171,7 +170,11 @@ public:
             auto source = fmt::format("https://{}", s.url / "index.db");
             auto dest   = getSlixCachePath() / "stores" / name / fmt::format("index.db");
             std::filesystem::create_directories(std::filesystem::path{dest}.parent_path());
-            downloadFile("", fmt::format("Updating Index {}", name), source, dest, false);
+            // download next to the cached index, and only replace the index once the download is complete
+            auto part = dest;
+            part += ".part";
+            downloadFile("", fmt::format("Updating Index {}", name), source, part, false);
+            std::filesystem::rename(part, dest);
 
         } else {
             throw error_fmt{"unknown source type {}", s.type};

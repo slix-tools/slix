@@ -3,6 +3,7 @@
 #pragma once
 
 #include "UpstreamConfig.h"
+#include "atomic_write.h"
 #include "error_fmt.h"
 
 #include <filesystem>
@@ -53,10 +54,9 @@ struct PackageIndex {
             }
             yaml["packages"].push_back(node);
         }
-        auto ofs = std::ofstream{path, std::ios::binary};
         auto emitter = YAML::Emitter{};
         emitter << yaml;
-        fmt::print(ofs, "{}", emitter.c_str());
+        writeFileAtomic(path, emitter.c_str());
     }
 
     void loadFile(std::filesystem::path path) {
