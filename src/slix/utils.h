@@ -88,7 +88,7 @@ struct CurlDownload {
         if (!curl) return;
 
         fclose(file);
-        setOption(CURLOPT_NOPROGRESS, 1);
+        curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 1L);
         curl_easy_cleanup(curl);
     }
 
