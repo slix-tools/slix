@@ -315,14 +315,24 @@ inline void downloadFile(std::string action, std::string postfix, std::string ur
     }
 }
 
-//!TODO requires much better url encoding
-inline auto encodeURL(std::string input) -> std::string {
-    std::string output;
-    for (auto c : input) {
-        if (c == '#') {
-            output += "%23";
+/**
+ * Percent-encodes one URL path segment (e.g. a package file name).
+ *
+ * Only unreserved characters and '@' are kept, everything else becomes %XX.
+ * Do not apply this to a whole URL, it would escape the '/' and ':' of the scheme and the path.
+ */
+inline auto encodeURL(std::string const& input) -> std::string {
+    constexpr char hex[] = "0123456789ABCDEF";
+    auto output = std::string{};
+    for (unsigned char c : input) {
+        bool const keep = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
+                       || c == '-' || c == '.' || c == '_' || c == '~' || c == '@';
+        if (keep) {
+            output += static_cast<char>(c);
         } else {
-            output += c;
+            output += '%';
+            output += hex[c >> 4];
+            output += hex[c & 0xF];
         }
     }
     return output;

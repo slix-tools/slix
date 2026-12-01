@@ -208,13 +208,13 @@ public:
         if (config.type == "local") {
 
             auto package = pattern + ".gar.zst";
-            auto src  = "https://" + (source.url / package).string();
+            auto src  = "https://" + (source.url / encodeURL(package)).string();
             auto dest = getSlixStatePath() / this->name / "packages" / package;
 
             std::filesystem::create_directories(dest.parent_path());
 
             if (source.type == "https") {
-                downloadFile("", fmt::format("Downloading {}", name), encodeURL(src), dest, verbose);
+                downloadFile("", fmt::format("Downloading {}", name), src, dest, verbose);
 
             } else {
                 throw error_fmt{"unknown source type {}", source.type};
