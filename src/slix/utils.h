@@ -364,7 +364,6 @@ inline void execute(std::vector<std::string> const& _argv, std::map<std::string,
                     auto view = std::string_view{*e};
                     if (view.size() > key.size()
                         and view[key.size()] == '=' && view.starts_with(key)
-                        and view.starts_with(key)
                     ) {
                         return;
                     }
