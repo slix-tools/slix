@@ -5,17 +5,19 @@
 #include "PackageIndex.h"
 #include "GarFuse.h"
 #include "sha256.h"
+#include "error_fmt.h"
 
 #include <clice/clice.h>
 #include <filesystem>
 #include <fmt/format.h>
 #include <fmt/std.h>
+#include <unordered_set>
 
 namespace {
 void app();
 auto cli = clice::Argument{ .parent = &cliIndex,
                             .args    = "squash",
-                            .desc   = "squash a package, and only keep newst entry",
+                            .desc   = "squash a package, and only keep newest entry",
                             .value  = std::filesystem::path{},
                             .cb     = app,
 };
