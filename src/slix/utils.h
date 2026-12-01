@@ -152,7 +152,7 @@ inline auto getPATH(std::string _default = "") -> std::string {
  */
 inline auto getSlixCachePath() -> std::filesystem::path {
     auto ptr = std::getenv("XDG_CACHE_HOME");
-    if (ptr) return ptr + std::string{"/slix"};
+    if (ptr && ptr[0] == '/') return ptr + std::string{"/slix"}; // empty or relative values are ignored (XDG spec)
     ptr = std::getenv("HOME");
     if (ptr) return ptr + std::string{"/.cache/slix"};
     throw std::runtime_error{"unknown HOME and XDG_CACHE_HOME"};
@@ -179,7 +179,7 @@ inline auto create_temp_dir() -> std::filesystem::path {
  */
 inline auto getSlixConfigPath() -> std::filesystem::path {
     auto ptr = std::getenv("XDG_CONFIG_HOME");
-    if (ptr) return ptr + std::string{"/slix"};
+    if (ptr && ptr[0] == '/') return ptr + std::string{"/slix"}; // empty or relative values are ignored (XDG spec)
     ptr = std::getenv("HOME");
     if (ptr) return ptr + std::string{"/.config/slix"};
     throw std::runtime_error{"unknown HOME and XDG_CONFIG_HOME"};
@@ -190,7 +190,7 @@ inline auto getSlixConfigPath() -> std::filesystem::path {
  */
 inline auto getSlixStatePath() -> std::filesystem::path {
     auto ptr = std::getenv("XDG_STATE_HOME");
-    if (ptr) return ptr + std::string{"/slix"};
+    if (ptr && ptr[0] == '/') return ptr + std::string{"/slix"}; // empty or relative values are ignored (XDG spec)
     ptr = std::getenv("HOME");
     if (ptr) return ptr + std::string{"/.local/state/slix"};
     throw std::runtime_error{"unknown HOME and XDG_STATE_HOME"};
