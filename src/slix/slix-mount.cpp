@@ -72,7 +72,8 @@ void app() {
 
     // Go through store by store and list gather all requested packages and their dependencies
     // Paths to the required packages
-    auto requiredPackages = std::unordered_map<std::string, std::filesystem::path>{};
+    // ordered, so the layers (and therefore which package wins a conflicting file) are deterministic
+    auto requiredPackages = std::map<std::string, std::filesystem::path>{};
 
     auto stores = Stores{storePath};
     for (auto requested_name : *cliPackages) {
