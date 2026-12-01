@@ -4,6 +4,17 @@
 
 #include "Store.h"
 #include "atomic_write.h"
+#include "error_fmt.h"
+#include "slix.h"
+#include "utils.h"
+
+#include <filesystem>
+#include <set>
+#include <string>
+#include <tuple>
+#include <unordered_map>
+#include <unordered_set>
+#include <vector>
 
 inline void storeInit() {
     auto storePath = getSlixConfigPath() / "stores";

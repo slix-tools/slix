@@ -5,12 +5,16 @@
 #include "error_fmt.h"
 #include "atomic_write.h"
 #include "sha256.h"
+#include "PackageIndex.h"
+#include "utils.h"
 
 #include <filesystem>
 #include <fmt/format.h>
 #include <fstream>
 #include <iostream>
 #include <string>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
 #include <yaml-cpp/yaml.h>
 

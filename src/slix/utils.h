@@ -4,21 +4,31 @@
 #include "GarFuse.h"
 #include "atomic_write.h"
 #include "PackageIndex.h"
+#include "error_fmt.h"
 
+#include <chrono>
 #include <cstdlib>
 #include <curl/curl.h>
 #include <filesystem>
+#include <fmt/ranges.h>
+#include <fstream>
+#include <functional>
 #include <indicators/cursor_control.hpp>
 #include <indicators/progress_bar.hpp>
 #include <indicators/block_progress_bar.hpp>
+#include <map>
 #include <random>
 #include <ranges>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <sys/ioctl.h>
 #include <sys/wait.h>
+#include <thread>
 #include <unistd.h>
+#include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 inline auto isTerminal(size_t t) {
     return isatty(t);

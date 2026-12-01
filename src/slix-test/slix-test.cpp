@@ -11,7 +11,7 @@
 #include "slix/utils.h"
 #include "slix/PackageIndex.h"
 #include "slix/slix.h"
-#include "slix/Stores.h" // needs utils.h and PackageIndex.h included first
+#include "slix/Stores.h"
 
 #include <catch2/catch_test_macros.hpp>
 
