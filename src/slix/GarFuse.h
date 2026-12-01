@@ -139,12 +139,13 @@ struct GarFuse {
         if (!entry) return -ENOENT;
         auto const& [h, name, offset] = *entry;
 
+        // unknown entry type: report an error, do not build a mode from it
+        if (h.type > 2) return -EIO;
         auto type = [&]() -> mode_t {
             switch (h.type) {
             case 0: return S_IFREG;
             case 1: return S_IFDIR;
-            case 2: return S_IFLNK;
-            default: return -EIO; // unknown entry type; must not throw through the FUSE callback
+            default: return S_IFLNK;
             }
         }();
         stbuf->st_nlink = 0;
