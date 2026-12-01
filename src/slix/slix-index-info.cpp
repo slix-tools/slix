@@ -8,7 +8,6 @@
 #include <clice/clice.h>
 #include <filesystem>
 #include <fmt/format.h>
-#
 
 namespace {
 void app();

@@ -10,7 +10,6 @@
 #include <filesystem>
 #include <fmt/format.h>
 #include <fmt/std.h>
-#
 
 namespace {
 void app();
