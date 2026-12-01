@@ -67,6 +67,13 @@ struct CurlDownload {
         setOption(CURLOPT_WRITEDATA, file);
         // treat HTTP errors (status >= 400) as failures instead of saving the error page
         setOption(CURLOPT_FAILONERROR, 1L);
+        // give up on a connection that does not come up, and on a transfer that stalls
+        setOption(CURLOPT_CONNECTTIMEOUT, 30L);
+        setOption(CURLOPT_LOW_SPEED_LIMIT, 1L);
+        setOption(CURLOPT_LOW_SPEED_TIME, 60L);
+        // follow redirects, but only to https, so a redirect cannot downgrade the download to plain http
+        setOption(CURLOPT_FOLLOWLOCATION, 1L);
+        setOption(CURLOPT_REDIR_PROTOCOLS_STR, "https");
     }
 
     ~CurlDownload() {
