@@ -405,6 +405,8 @@ inline auto mountAndWait(std::filesystem::path argv0, std::filesystem::path moun
             throw error_fmt{"error running {}", callStr};
         }
     }
+
+    // !TODO If mount fails (or get stuck) there is an infinite loop here, what should we do?
     auto ifs = std::ifstream{};
     while (!ifs.is_open()) {
         std::this_thread::sleep_for(std::chrono::milliseconds{10}); //!TODO can we do this better to wait for slix-mount to finish?
