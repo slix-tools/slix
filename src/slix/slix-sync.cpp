@@ -120,7 +120,7 @@ void app() {
         // Load all stores, and check if it is already available
         auto stores = Stores{storePath};
         for (auto i : *cliInstall) {
-            // Check if it is a environment file
+            // Check if it is an environment file
             if (exists(std::filesystem::path(i))) {
                 i = absolute(std::filesystem::path(i)).string();
                 auto envs = stores.getInstalledEnvironmentFiles();
@@ -199,11 +199,11 @@ void app() {
         // Go through store by store and search
         auto stores = Stores{storePath};
 
-        auto allreadyPrinted = std::unordered_set<std::string>{};
+        auto alreadyPrinted = std::unordered_set<std::string>{};
 
         auto printEntry = [&](std::string packageName) {
-            if (allreadyPrinted.contains(packageName)) return;
-            allreadyPrinted.insert(packageName);
+            if (alreadyPrinted.contains(packageName)) return;
+            alreadyPrinted.insert(packageName);
             if (cliBrief) {
                 fmt::print("{}\n", packageName);
             } else {

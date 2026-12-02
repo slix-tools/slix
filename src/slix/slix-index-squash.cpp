@@ -29,7 +29,7 @@ auto cliName = clice::Argument { .parent = &cli,
 
 void app() {
     if (!exists(*cli /  "index.db")) {
-        throw std::runtime_error{"path " + (*cli / "index.db").string() + " does not exists."};
+        throw std::runtime_error{"path " + (*cli / "index.db").string() + " does not exist."};
     }
 
     // Load Index

@@ -31,7 +31,7 @@ void app() {
     auto const index_path = *cli;
     auto const url        = *cliRemote;
     if (!exists(index_path / "index.db")) {
-        throw std::runtime_error{"path " + index_path.string() + " does not exists."};
+        throw std::runtime_error{"path " + index_path.string() + " does not exist."};
     }
     auto lpath = std::string{};
     auto lurl = url;

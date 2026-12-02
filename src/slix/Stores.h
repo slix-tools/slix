@@ -186,7 +186,7 @@ public:
         if (posAt == std::string::npos || posHash == std::string::npos) {
             auto names = findExactName(pattern);
             if (names.empty()) throw error_fmt{"could not find any package with name {}\n", pattern};
-            if (names.size() > 1) throw error_fmt{"find multiple packages which could be the latest one, with name {}\n", pattern};
+            if (names.size() > 1) throw error_fmt{"found multiple packages which could be the latest one, with name {}\n", pattern};
             pattern = names[0];
             posAt   = pattern.rfind('@');
             posHash = pattern.rfind('#');
@@ -227,7 +227,7 @@ public:
         if (posAt == std::string::npos || posHash == std::string::npos) {
             auto names = findExactName(pattern);
             if (names.empty()) throw error_fmt{"could not find any package with name {}\n", pattern};
-            if (names.size() > 1) throw error_fmt{"find multiple packages which could be the latest one, with name {}\n", pattern};
+            if (names.size() > 1) throw error_fmt{"found multiple packages which could be the latest one, with name {}\n", pattern};
             pattern = names[0];
             posAt   = pattern.rfind('@');
             posHash = pattern.rfind('#');
@@ -477,7 +477,7 @@ public:
         if (posAt   == std::string::npos
             || posHash == std::string::npos
             || posAt > posHash) {
-            throw error_fmt{"package {} is invalid format", pattern};
+            throw error_fmt{"package {} has an invalid format", pattern};
         }
         auto name    = pattern.substr(0, posAt);
         auto version = pattern.substr(posAt+1, posHash-posAt-1);

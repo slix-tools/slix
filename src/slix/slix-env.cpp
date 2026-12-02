@@ -23,7 +23,7 @@ auto cli = clice::Argument{ .args        = "env",
 
 auto cliStack = clice::Argument{ .parent = &cli,
                                  .args   = "--stack",
-                                 .desc   = "Will add paths to PATH instead of overwritting, allows stacking behavior",
+                                 .desc   = "Will add paths to PATH instead of overwriting, allows stacking behavior",
 };
 
 auto cliMountPoint = clice::Argument{ .parent = &cli,

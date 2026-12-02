@@ -43,7 +43,7 @@ auto cliMountOptions  = clice::Argument{ .parent = &cli,
 
 auto cliStack = clice::Argument{ .parent = &cli,
                                  .args   = "--stack",
-                                 .desc   = "Will add paths to PATH instead of overwritting, allows stacking behavior",
+                                 .desc   = "Will add paths to PATH instead of overwriting, allows stacking behavior",
 };
 
 void app() {

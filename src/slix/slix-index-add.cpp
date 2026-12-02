@@ -95,7 +95,7 @@ void remote_add(std::string const& url) {
 void local_add(std::filesystem::path indexPath) {
     auto indexDB = indexPath / "index.db";
     if (!exists(indexDB)) {
-        throw std::runtime_error{"path " + indexDB.string() + " does not exists."};
+        throw std::runtime_error{"path " + indexDB.string() + " does not exist."};
     }
 
     // Load Index

@@ -25,7 +25,7 @@ auto cliInput = clice::Argument{ .parent = &cli,
 
 auto cliOutput = clice::Argument{ .parent = &cli,
                                   .args   = "--output",
-                                  .desc   = "name of the file that is being outputed",
+                                  .desc   = "name of the file that is being output",
                                   .value  = std::filesystem::path{},
 };
 
@@ -52,12 +52,12 @@ void addFolder(std::filesystem::path const& _path, std::filesystem::path const& 
 
 void app() {
     if (!cliInput) throw error_fmt{"parameter \"--input\" is missing"};
-    if (!exists(*cliInput)) throw error_fmt{"input path {} doesn't exists", *cliInput};
-    if (!exists(*cliInput / "meta/name.txt" )) throw error_fmt{"file with name {} doesn't exists", *cliInput / "meta/name.txt"};
-    if (!exists(*cliInput / "meta/version.txt" )) throw error_fmt{"file with version {} doesn't exists", *cliInput / "meta/version.txt"};
-    if (!exists(*cliInput / "meta/dependencies.txt" )) throw error_fmt{"dependency list {} doesn't exists", *cliInput / "meta/dependencies.txt"};
+    if (!exists(*cliInput)) throw error_fmt{"input path {} doesn't exist", *cliInput};
+    if (!exists(*cliInput / "meta/name.txt" )) throw error_fmt{"file with name {} doesn't exist", *cliInput / "meta/name.txt"};
+    if (!exists(*cliInput / "meta/version.txt" )) throw error_fmt{"file with version {} doesn't exist", *cliInput / "meta/version.txt"};
+    if (!exists(*cliInput / "meta/dependencies.txt" )) throw error_fmt{"dependency list {} doesn't exist", *cliInput / "meta/dependencies.txt"};
 
-    if (!exists(*cliInput / "rootfs" )) throw error_fmt{"rootfs {} doesn't exists", *cliInput / "rootfs"};
+    if (!exists(*cliInput / "rootfs" )) throw error_fmt{"rootfs {} doesn't exist", *cliInput / "rootfs"};
     if (!cliOutput) {
         throw error_fmt{"parameter \"--output\" is missing"};
     }

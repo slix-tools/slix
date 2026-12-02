@@ -79,7 +79,7 @@ int main(int argc, char** argv) {
     auto trailingArgs    = std::span<char*>{};
 
     if (!exists(inputPath)) {
-        std::cerr << "file " << inputPath << " does not exists\n";
+        std::cerr << "file " << inputPath << " does not exist\n";
         exit(127);
     }
 

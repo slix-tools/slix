@@ -474,7 +474,7 @@ inline auto readSlixEnvFile(std::filesystem::path const& script) -> EnvFile {
         while (!line.empty() && line.back() == ' ') {
             line = line.substr(0, line.size()-1);
         }
-        // add trimed lines
+        // add trimmed lines
         envFile.allLines.push_back(line);
 
         // add package line

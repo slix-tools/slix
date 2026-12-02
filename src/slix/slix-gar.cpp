@@ -24,7 +24,7 @@ auto cliInput = clice::Argument {
 
 
 void app() {
-    if (!exists(*cliInput)) throw error_fmt{"input path {} doesn't exists", *cliInput};
+    if (!exists(*cliInput)) throw error_fmt{"input path {} doesn't exist", *cliInput};
 
     auto reader = fsx::Reader{*cliInput};
     for (auto entry = reader.readNext(); entry; entry = reader.readNext()) {
