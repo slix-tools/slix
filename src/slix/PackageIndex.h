@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
 
-#include "UpstreamConfig.h"
 #include "atomic_write.h"
 #include "error_fmt.h"
 
