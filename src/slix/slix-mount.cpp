@@ -63,8 +63,11 @@ auto cliUnpack = clice::Argument{ .parent = &cli,
 };
 
 void app() {
+    // only a mount point created by slix is removed again after unmounting
+    bool ownsMountPoint = isTempDir(*cliMountPoint);
     if (!std::filesystem::exists(*cliMountPoint)) {
         std::filesystem::create_directories(*cliMountPoint);
+        ownsMountPoint = true;
     }
 
     storeInit();
@@ -130,6 +133,7 @@ void app() {
         auto tempMount = *cliMountPoint + "/slix-temporary-mount-fs";
         std::filesystem::create_directories(tempMount);
         auto fuseFS = MyFuse{std::move(layers), cliVerbose, tempMount, *cliMountOptions};
+        fuseFS.tearDownMountPoint = true;
         auto thread = std::jthread{[&]() {
             fuseFS.loop();
         }};
@@ -147,6 +151,7 @@ void app() {
         std::filesystem::remove(tempMount);
     } else {
         auto fuseFS = MyFuse{std::move(layers), cliVerbose, *cliMountPoint, *cliMountOptions};
+        fuseFS.tearDownMountPoint = ownsMountPoint;
 
         if (cliFork) {
             if (fork() != 0) {

@@ -54,9 +54,7 @@ void app() {
 
     auto mountPoint = [&]() -> std::string {
         if (cliMountPoint) {
-            if (!std::filesystem::exists(*cliMountPoint)) {
-                std::filesystem::create_directory(*cliMountPoint);
-            }
+            // created by `slix mount` if missing, which then also removes it again
             return *cliMountPoint;
         } else {
             return create_temp_dir().string();

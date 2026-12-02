@@ -174,6 +174,13 @@ inline auto create_temp_dir() -> std::filesystem::path {
     throw std::runtime_error{"failed creating temporary directory"};
 }
 
+/// true if path is a temporary directory made by create_temp_dir
+inline bool isTempDir(std::filesystem::path const& path) {
+    auto p = std::filesystem::weakly_canonical(path);
+    return p.parent_path() == std::filesystem::weakly_canonical(getSlixCachePath())
+        && p.filename().string().starts_with("slix-fs-");
+}
+
 /**
  * Path to the ~/.config/slix path
  */

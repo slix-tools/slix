@@ -16,7 +16,7 @@
 
 
 struct MyFuse {
-    bool tearDownMountPoint{}; // remember if mount point had to be created by this class
+    bool tearDownMountPoint{}; // remove the mount point after unmounting, only set if slix created it
     fuse*      fusePtr {nullptr};
     std::filesystem::path mountPoint;
 
@@ -122,8 +122,9 @@ struct MyFuse {
 
     ~MyFuse() {
         fuse_destroy(fusePtr);
-        if (!mountPoint.empty()) {
-            remove(mountPoint);
+        if (tearDownMountPoint && !mountPoint.empty()) {
+            std::error_code ec; // a destructor must not throw, e.g. if the directory is not empty
+            std::filesystem::remove(mountPoint, ec);
         }
     }
 
