@@ -18,15 +18,17 @@ auto cli = clice::Argument{ .args   = "archive",
 };
 
 auto cliInput = clice::Argument{ .parent = &cli,
-                                 .args   = "--input",
-                                 .desc   = "path to the folder, that should be archived",
+                                 .id     = "INPUT",
+                                 .desc   = "path of folder to store in a gar archive",
                                  .value  = std::filesystem::path{},
+                                  .tags   = {"required"},
 };
 
 auto cliOutput = clice::Argument{ .parent = &cli,
-                                  .args   = "--output",
-                                  .desc   = "name of the file that is being output",
+                                  .id     = "OUTPUT",
+                                  .desc   = "name of the file that is being created (should end with .gar)",
                                   .value  = std::filesystem::path{},
+                                  .tags   = {"required"},
 };
 
 void addFolder(std::filesystem::path const& _path, std::filesystem::path const& _rootPath, fsx::Writer& writer) {
