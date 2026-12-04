@@ -15,7 +15,7 @@
 namespace {
 void app();
 auto cli = clice::Argument{ .args        = "env",
-                            .symlink     = true,
+                            .symlink     = true, // allows for slix-env to be detected
                             .desc        = "starts a special environment",
                             .value       = std::string{},
                             .cb          = app,
