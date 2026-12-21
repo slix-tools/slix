@@ -57,7 +57,7 @@
     },
     {
       "name": "curl",
-      "version": "curl-8_23_0",
+      "version": "curl-8_24_0",
       "github_repository": "curl/curl",
       "git_tag": "{VERSION}",
       "options": [
